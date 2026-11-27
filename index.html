@@ -194,31 +194,37 @@ function getMissingFields(r){const fields=[['condition','Estado'],['function','F
 const generationIcons=['🌟','🪄','🎀','🧸','💎','🌈','🦄','👑','🛍️','✨','🪩','💜','🏅'];
 function generationGroups(){
  const map=new Map();
- collectible().forEach(x=>{
+ collectible().filter(isCatalogCollectible).forEach(x=>{
+  const era=String(x.era||'Otras eras').trim();
   const line=String(x.collection||'Otras colecciones').trim();
   const generation=String(x.generation||'').trim()||'Sin generación';
-  const id=line+'||'+generation;
-  if(!map.has(id))map.set(id,{line,generation,items:[],era:x.era||''});
-  map.get(id).items.push(x);
+  const id=era+'||'+line+'||'+generation;
+  if(!map.has(id))map.set(id,{era,line,generation,items:[],firstYear:Number(x.year)||9999});
+  const group=map.get(id);
+  group.items.push(x);
+  group.firstYear=Math.min(group.firstYear,Number(x.year)||9999);
  });
- const lineOrder=[...new Set(collectible().map(x=>String(x.collection||'Otras colecciones').trim()))];
- const lineRank=line=>{const i=lineOrder.indexOf(line);return i<0?999:i};
- const genRank=s=>{const m=s.match(/(\d+(?:\.\d+)?)/);return m?Number(m[1]):999};
- return [...map.values()].sort((a,b)=>lineRank(a.line)-lineRank(b.line)||genRank(a.generation)-genRank(b.generation)||a.generation.localeCompare(b.generation,'es'));
+ const eraRank=s=>{const m=String(s).match(/Era\s+(\d+)/i);return m?Number(m[1]):999};
+ const genRank=s=>{const m=String(s).match(/(\d+(?:\.\d+)?)/);return m?Number(m[1]):999};
+ return [...map.values()].map(g=>{g.items.sort((a,b)=>(Number(a.year)||9999)-(Number(b.year)||9999)||String(a.name).localeCompare(String(b.name),'es'));return g})
+  .sort((a,b)=>eraRank(a.era)-eraRank(b.era)||a.firstYear-b.firstYear||a.line.localeCompare(b.line,'es')||genRank(a.generation)-genRank(b.generation)||a.generation.localeCompare(b.generation,'es'));
 }
-function generationLabel(name){if(name==='Sin generación')return 'Colección completa';return name.replace(/^Generation\s*/i,'Generación ').replace(/^Beanbags\s*-\s*Generation\s*/i,'Beanbags · Generación ')}
+function generationLabel(name){if(name==='Sin generación')return 'Modelos de la línea';return name.replace(/^Generation\s*/i,'Generación ').replace(/^Beanbags\s*-\s*Generation\s*/i,'Beanbags · Generación ')}
 function renderGenerations(){
- const groups=generationGroups(),lines=[...new Set(groups.map(g=>g.line))];
+ const groups=generationGroups(),eras=[...new Set(groups.map(g=>g.era))];
  const total=groups.reduce((n,g)=>n+g.items.length,0),have=groups.reduce((n,g)=>n+g.items.filter(isOwned).length,0),done=groups.filter(g=>g.items.length&&g.items.every(isOwned)).length,pct=total?Math.round(have/total*100):0;
- $('generationOverview').innerHTML='<div class="stat"><div class="num">'+done+' / '+groups.length+'</div><div class="label">GRUPOS COMPLETOS</div></div><div class="stat"><div class="num">'+pct+'%</div><div class="label">AVANCE TOTAL</div></div><div class="stat"><div class="num">'+have+' / '+total+'</div><div class="label">FURBYS REGISTRADOS</div></div>';
- $('generationCards').innerHTML=lines.map(line=>{
-  const lineGroups=groups.filter(g=>g.line===line);
-  return '<section class="generationLineSection"><div class="generationLineHeading"><h3>'+esc(line)+'</h3><span>'+lineGroups.reduce((n,g)=>n+g.items.filter(isOwned).length,0)+' / '+lineGroups.reduce((n,g)=>n+g.items.length,0)+' conseguidos</span></div><div class="generationLineCards">'+lineGroups.map((g,i)=>{
-   const complete=g.items.length>0&&g.items.every(isOwned),haveCount=g.items.filter(isOwned).length,p=Math.round(haveCount/g.items.length*100),label=generationLabel(g.generation);
-   return '<button type="button" class="generationCard '+(complete?'complete':'')+'" onclick="openGenerationInCatalog(\''+encodeURIComponent(g.line)+'\',\''+encodeURIComponent(g.generation)+'\')"><div class="generationCardTop"><div class="generationIcon">'+(complete?'🏆':generationIcons[i%generationIcons.length])+'</div><div><div class="generationCardTitle">'+esc(label)+'</div><div class="generationCardSub">'+g.items.length+' modelos coleccionables</div></div><span class="generationState">'+(complete?'✓ Completa':haveCount?'En progreso':'🔒 Pendiente')+'</span></div><div class="generationCardBody"><div class="generationProgressLine"><span>'+haveCount+' de '+g.items.length+' conseguidos</span><span>'+p+'%</span></div><div class="generationProgress"><i style="width:'+p+'%"></i></div><div class="generationHint">'+(complete?'¡Insignia desbloqueada!':haveCount?'Sigue sumando modelos a esta línea.':'Registra un modelo para comenzar.')+'</div></div></button>'
-  }).join('')+'</div></section>';
+ $('generationOverview').innerHTML='<div class="stat"><div class="num">'+done+' / '+groups.length+'</div><div class="label">GRUPOS COMPLETOS</div></div><div class="stat"><div class="num">'+pct+'%</div><div class="label">AVANCE TOTAL</div></div><div class="stat"><div class="num">'+have+' / '+total+'</div><div class="label">FURBYS COLECCIONABLES CONSEGUIDOS</div></div>';
+ $('generationCards').innerHTML=eras.map(era=>{
+  const eraGroups=groups.filter(g=>g.era===era),lines=[...new Set(eraGroups.map(g=>g.line))];
+  return '<section class="generationEraSection"><div class="generationEraHeading"><h2>'+esc(era)+'</h2><span>'+eraGroups.reduce((n,g)=>n+g.items.length,0)+' modelos coleccionables</span></div>'+lines.map(line=>{
+   const lineGroups=eraGroups.filter(g=>g.line===line),lineItems=lineGroups.reduce((n,g)=>n+g.items.length,0),lineHave=lineGroups.reduce((n,g)=>n+g.items.filter(isOwned).length,0);
+   return '<section class="generationLineSection"><div class="generationLineHeading"><h3>'+esc(line)+'</h3><span>'+lineHave+' / '+lineItems+' conseguidos</span></div><div class="generationLineCards">'+lineGroups.map((g,i)=>{
+    const complete=g.items.length>0&&g.items.every(isOwned),haveCount=g.items.filter(isOwned).length,p=Math.round(haveCount/g.items.length*100),label=generationLabel(g.generation);
+    return '<button type="button" class="generationCard '+(complete?'complete':'')+'" onclick="openGenerationInCatalog(\''+encodeURIComponent(g.line)+'\',\''+encodeURIComponent(g.generation)+'\')"><div class="generationCardTop"><div class="generationIcon">'+(complete?'🏆':generationIcons[i%generationIcons.length])+'</div><div><div class="generationCardTitle">'+esc(label)+'</div><div class="generationCardSub">'+g.items.length+' modelos coleccionables</div></div><span class="generationState">'+(complete?'✓ Completa':haveCount?'En progreso':'🔒 Pendiente')+'</span></div><div class="generationCardBody"><div class="generationProgressLine"><span>'+haveCount+' de '+g.items.length+' conseguidos</span><span>'+p+'%</span></div><div class="generationProgress"><i style="width:'+p+'%"></i></div><div class="generationHint">'+(complete?'¡Insignia desbloqueada!':haveCount?'Sigue sumando modelos a esta línea.':'Registra un modelo para comenzar.')+'</div></div></button>';
+   }).join('')+'</div></section>';
+  }).join('')+'</section>';
  }).join('');
- $('generationBadges').innerHTML=groups.map((g,i)=>{const earned=g.items.length>0&&g.items.every(isOwned);return '<div class="generationBadge '+(earned?'earned':'')+'"><div class="generationBadgeIcon">'+(earned?'🏅':'🔒')+'</div><b>'+esc(g.line)+'</b><small>'+esc(generationLabel(g.generation))+'</small><small>'+(earned?'Insignia obtenida':'Aún por desbloquear')+'</small></div>'}).join('');
+ $('generationBadges').innerHTML=groups.map(g=>{const earned=g.items.length>0&&g.items.every(isOwned);return '<div class="generationBadge '+(earned?'earned':'')+'"><div class="generationBadgeIcon">'+(earned?'🏅':'🔒')+'</div><b>'+esc(g.line)+'</b><small>'+esc(generationLabel(g.generation))+'</small><small>'+esc(g.era)+'</small><small>'+(earned?'Insignia obtenida':'Aún por desbloquear')+'</small></div>'}).join('');
  $('generationBadgeCount').textContent=done+' de '+groups.length+' insignias';
  $('grandStatus').textContent=done===groups.length&&groups.length?'👑 ¡Maestra Furby!':'🔒 '+done+'/'+groups.length+' completas';
  checkGenerationUnlocks(groups);
@@ -294,3 +300,18 @@ async function loadMarket(){try{const res=await fetch('market-listings.json?ts='
 const __publicMode=initPublicWishlist();
 function applyTheme(){const t=localStorage.getItem('furbypedia-theme')||'light';document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='dark'?'☀︎':'☾'}$('themeBtn').onclick=()=>{const n=(localStorage.getItem('furbypedia-theme')||'light')==='dark'?'light':'dark';localStorage.setItem('furbypedia-theme',n);applyTheme()};applyTheme();renderDay();render();
 </script></body></html>
+<style id="generation-order-cleanup-css">
+
+/* Orden visual de eras, líneas y generaciones */
+.generationEraSection{margin:0 0 34px}
+.generationEraHeading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 18px;padding:0 0 11px;border-bottom:2px solid var(--accent)}
+.generationEraHeading h2{margin:0;font-size:23px;font-weight:950;letter-spacing:-.5px}
+.generationEraHeading span{font-size:12px;color:var(--muted);white-space:nowrap}
+.generationLineSection{margin:0 0 24px;padding-left:14px;border-left:3px solid var(--line)}
+.generationLineHeading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 2px 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.generationLineHeading h3{margin:0;font-size:16px;font-weight:900}
+.generationLineHeading span{font-size:11px;color:var(--muted);white-space:nowrap}
+.generationLineCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+@media(max-width:650px){.generationEraHeading h2{font-size:19px}.generationLineSection{padding-left:9px}.generationLineCards{grid-template-columns:1fr}}
+
+</style>
