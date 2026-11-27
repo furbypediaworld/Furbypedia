@@ -34,6 +34,15 @@
 @media(max-width:620px){.marketFilters{grid-template-columns:1fr}.marketHero{padding:18px}.marketGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.marketCard img{height:140px}.marketBody{padding:10px}.marketPrice{font-size:18px}}
 
 
+
+.generationLineSection{margin:0 0 25px}
+.generationLineHeading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 2px 12px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.generationLineHeading h3{margin:0;font-size:17px;font-weight:900}
+.generationLineHeading span{font-size:11px;color:var(--muted);white-space:nowrap}
+.generationLineCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.generationCards{display:block}
+@media(max-width:650px){.generationLineCards{grid-template-columns:1fr}}
+
 /* Generaciones y logros */
 .generationOverview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 22px}
 .generationOverview .stat{background:linear-gradient(135deg,var(--soft),var(--soft2))}
@@ -181,13 +190,53 @@ function getFiltered(){const q=$('search').value.toLowerCase().trim(),era=$('era
 function renderGroupedCatalog(arr){if(!arr.length)return '<div class="empty">No encontré Furbys con esos filtros 🥺<br>Prueba con otra búsqueda.</div>';let out='',lastGeneration=null;arr.forEach(x=>{const g=x.generation||'Sin generación especificada';if(g!==lastGeneration){out+='<div class="generationBreak">'+esc(g)+'</div>';lastGeneration=g}out+=renderCard(x)});return out}
 function getMissingFields(r){const fields=[['condition','Estado'],['function','Funcionamiento'],['box','Caja'],['price','Precio de compra'],['date','Fecha de compra'],['place','Lugar de compra'],['photo','Foto']];return fields.filter(([k])=>!String(r?.[k]||'').trim()).map(([,label])=>label)}
 
-const generationIcons=['🌟','🪄','🎀','🧸','💎','🌈','🦄','👑','🛍️','✨','🪩','💜','🏅'];
-function generationGroups(){const map=new Map();collectible().forEach(x=>{const g=String(x.generation||'').trim();if(!g)return;if(!map.has(g))map.set(g,[]);map.get(g).push(x)});return [...map.entries()].map(([name,items])=>({name,items,owned:items.filter(isOwned).length})).sort((a,b)=>{const num=s=>{const m=s.match(/Generation\s*(\d+(?:\.\d+)?)/i);return m?Number(m[1]):999};return num(a.name)-num(b.name)||a.name.localeCompare(b.name,'en')})}
-function generationLabel(name){return name.replace(/^Generation\s*/i,'Generación ').replace(/^Beanbags\s*-\s*Generation\s*/i,'Beanbags · Generación ')}
-function renderGenerations(){const groups=generationGroups();const total=groups.reduce((n,g)=>n+g.items.length,0),have=groups.reduce((n,g)=>n+g.owned,0),done=groups.filter(g=>g.items.length&&g.owned===g.items.length).length;const pct=total?Math.round(have/total*100):0;$('generationOverview').innerHTML='<div class="stat"><div class="num">'+done+' / '+groups.length+'</div><div class="label">GENERACIONES COMPLETAS</div></div><div class="stat"><div class="num">'+pct+'%</div><div class="label">AVANCE DE ESTAS GENERACIONES</div></div><div class="stat"><div class="num">'+have+' / '+total+'</div><div class="label">FURBYS REGISTRADOS</div></div>';$('generationCards').innerHTML=groups.map((g,i)=>{const complete=g.owned===g.items.length&&g.items.length>0,p=Math.round(g.owned/g.items.length*100),label=generationLabel(g.name);return '<button type="button" class="generationCard '+(complete?'complete':'')+'" onclick="openGenerationInCatalog(\''+encodeURIComponent(g.name)+'\')"><div class="generationCardTop"><div class="generationIcon">'+(complete?'🏆':generationIcons[i%generationIcons.length])+'</div><div><div class="generationCardTitle">'+esc(label)+'</div><div class="generationCardSub">'+g.items.length+' Furbys coleccionables</div></div><span class="generationState">'+(complete?'✓ Desbloqueada':g.owned?'En progreso':'🔒 Bloqueada')+'</span></div><div class="generationCardBody"><div class="generationProgressLine"><span>'+g.owned+' de '+g.items.length+' conseguidos</span><span>'+p+'%</span></div><div class="generationProgress"><i style="width:'+p+'%"></i></div><div class="generationHint">'+(complete?'¡Lo lograste! Esta generación ya forma parte de tus logros.':g.owned?'Sigue así, cada Furby te acerca a tu insignia.':'Registra el primer Furby de esta generación para comenzar.')+'</div></div></button>'}).join('');$('generationBadges').innerHTML=groups.map((g,i)=>{const earned=g.items.length>0&&g.owned===g.items.length;return '<div class="generationBadge '+(earned?'earned':'')+'"><div class="generationBadgeIcon">'+(earned?'🏅':'🔒')+'</div><b>'+esc(generationLabel(g.name))+'</b><small>'+(earned?'Insignia obtenida':'Aún por desbloquear')+'</small></div>'}).join('');$('generationBadgeCount').textContent=done+' de '+groups.length+' insignias';$('grandStatus').textContent=done===groups.length&&groups.length?'👑 ¡Maestra Furby!':'🔒 '+done+'/'+groups.length+' completas';checkGenerationUnlocks(groups)}
-function checkGenerationUnlocks(groups){const key='furby-generation-unlocked';const current=groups.filter(g=>g.items.length&&g.owned===g.items.length).map(g=>g.name);const previous=localStorage.getItem(key);if(previous===null){localStorage.setItem(key,JSON.stringify(current));return}let old=[];try{old=JSON.parse(previous)||[]}catch(e){}const fresh=current.filter(g=>!old.includes(g));localStorage.setItem(key,JSON.stringify(current));if(fresh.length){const names=fresh.map(generationLabel).join(', ');toast('🏆 ¡Generación desbloqueada! '+names);setTimeout(()=>{const page=$('generations');if(page?.classList.contains('active'))return;},100)}}
-function openGenerationInCatalog(encoded){const g=decodeURIComponent(encoded||'');goPage('catalog');$('search').value=g;$('era').value='';view='collectible';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view==='collectible'));render()}
 
+const generationIcons=['🌟','🪄','🎀','🧸','💎','🌈','🦄','👑','🛍️','✨','🪩','💜','🏅'];
+function generationGroups(){
+ const map=new Map();
+ collectible().forEach(x=>{
+  const line=String(x.collection||'Otras colecciones').trim();
+  const generation=String(x.generation||'').trim()||'Sin generación';
+  const id=line+'||'+generation;
+  if(!map.has(id))map.set(id,{line,generation,items:[],era:x.era||''});
+  map.get(id).items.push(x);
+ });
+ const lineOrder=[...new Set(collectible().map(x=>String(x.collection||'Otras colecciones').trim()))];
+ const lineRank=line=>{const i=lineOrder.indexOf(line);return i<0?999:i};
+ const genRank=s=>{const m=s.match(/(\d+(?:\.\d+)?)/);return m?Number(m[1]):999};
+ return [...map.values()].sort((a,b)=>lineRank(a.line)-lineRank(b.line)||genRank(a.generation)-genRank(b.generation)||a.generation.localeCompare(b.generation,'es'));
+}
+function generationLabel(name){if(name==='Sin generación')return 'Colección completa';return name.replace(/^Generation\s*/i,'Generación ').replace(/^Beanbags\s*-\s*Generation\s*/i,'Beanbags · Generación ')}
+function renderGenerations(){
+ const groups=generationGroups(),lines=[...new Set(groups.map(g=>g.line))];
+ const total=groups.reduce((n,g)=>n+g.items.length,0),have=groups.reduce((n,g)=>n+g.items.filter(isOwned).length,0),done=groups.filter(g=>g.items.length&&g.items.every(isOwned)).length,pct=total?Math.round(have/total*100):0;
+ $('generationOverview').innerHTML='<div class="stat"><div class="num">'+done+' / '+groups.length+'</div><div class="label">GRUPOS COMPLETOS</div></div><div class="stat"><div class="num">'+pct+'%</div><div class="label">AVANCE TOTAL</div></div><div class="stat"><div class="num">'+have+' / '+total+'</div><div class="label">FURBYS REGISTRADOS</div></div>';
+ $('generationCards').innerHTML=lines.map(line=>{
+  const lineGroups=groups.filter(g=>g.line===line);
+  return '<section class="generationLineSection"><div class="generationLineHeading"><h3>'+esc(line)+'</h3><span>'+lineGroups.reduce((n,g)=>n+g.items.filter(isOwned).length,0)+' / '+lineGroups.reduce((n,g)=>n+g.items.length,0)+' conseguidos</span></div><div class="generationLineCards">'+lineGroups.map((g,i)=>{
+   const complete=g.items.length>0&&g.items.every(isOwned),haveCount=g.items.filter(isOwned).length,p=Math.round(haveCount/g.items.length*100),label=generationLabel(g.generation);
+   return '<button type="button" class="generationCard '+(complete?'complete':'')+'" onclick="openGenerationInCatalog(\''+encodeURIComponent(g.line)+'\',\''+encodeURIComponent(g.generation)+'\')"><div class="generationCardTop"><div class="generationIcon">'+(complete?'🏆':generationIcons[i%generationIcons.length])+'</div><div><div class="generationCardTitle">'+esc(label)+'</div><div class="generationCardSub">'+g.items.length+' modelos coleccionables</div></div><span class="generationState">'+(complete?'✓ Completa':haveCount?'En progreso':'🔒 Pendiente')+'</span></div><div class="generationCardBody"><div class="generationProgressLine"><span>'+haveCount+' de '+g.items.length+' conseguidos</span><span>'+p+'%</span></div><div class="generationProgress"><i style="width:'+p+'%"></i></div><div class="generationHint">'+(complete?'¡Insignia desbloqueada!':haveCount?'Sigue sumando modelos a esta línea.':'Registra un modelo para comenzar.')+'</div></div></button>'
+  }).join('')+'</div></section>';
+ }).join('');
+ $('generationBadges').innerHTML=groups.map((g,i)=>{const earned=g.items.length>0&&g.items.every(isOwned);return '<div class="generationBadge '+(earned?'earned':'')+'"><div class="generationBadgeIcon">'+(earned?'🏅':'🔒')+'</div><b>'+esc(g.line)+'</b><small>'+esc(generationLabel(g.generation))+'</small><small>'+(earned?'Insignia obtenida':'Aún por desbloquear')+'</small></div>'}).join('');
+ $('generationBadgeCount').textContent=done+' de '+groups.length+' insignias';
+ $('grandStatus').textContent=done===groups.length&&groups.length?'👑 ¡Maestra Furby!':'🔒 '+done+'/'+groups.length+' completas';
+ checkGenerationUnlocks(groups);
+}
+function checkGenerationUnlocks(groups){
+ const key='furby-generation-unlocked-v2',current=groups.filter(g=>g.items.length&&g.items.every(isOwned)).map(g=>g.line+'||'+g.generation);
+ let old=[];try{old=JSON.parse(localStorage.getItem(key)||'[]')||[]}catch(e){}
+ const fresh=current.filter(g=>!old.includes(g));localStorage.setItem(key,JSON.stringify(current));
+ if(fresh.length)toast('🏆 ¡Nueva insignia desbloqueada!');
+}
+function openGenerationInCatalog(lineEncoded,generationEncoded){
+ const line=decodeURIComponent(lineEncoded||''),generation=decodeURIComponent(generationEncoded||'');
+ goPage('catalog');$('search').value='';$('era').value='';
+ view='collectible';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view==='collectible'));
+ render();
+ const wanted=data.filter(x=>x.collection===line&&(String(x.generation||'').trim()||'Sin generación')===generation&&isCatalogCollectible(x));
+ $('grid').innerHTML=wanted.map(renderCard).join('')||'<div class="empty">No hay modelos coleccionables en este grupo.</div>';
+}
 function render(){renderWishlist();const arr=getFiltered();$('grid').className='grid';$('grid').innerHTML=renderGroupedCatalog(arr);renderCollection();renderPendingData();renderHome();renderVitrine();renderGenerations();updateStats()}
 function openCollectionCard(index){const arr=collectible().filter(isOwned);const x=arr[Number(index)];if(!x)return;currentExemplarIndex=0;window.__navContext='collection';showFurby(x);$('modal').classList.add('open')}
 function renderCollection(){const arr=collectible().filter(isOwned);const prices=arr.flatMap(x=>getExemplars(x)).map(r=>{const n=Number(String(r?.price||'').replace(/[$,\s]/g,''));return Number.isFinite(n)&&n>0?n:null}).filter(n=>n!==null);const total=prices.reduce((a,b)=>a+b,0);const avg=prices.length?total/prices.length:0;$('collectionMetrics').innerHTML=`<div class="metricCard"><div class="metricLabel">💰 Inversión total</div><div class="metricValue">$ ${total.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})} MXN</div></div><div class="metricCard"><div class="metricLabel">🧸 Con precio registrado</div><div class="metricValue">${prices.length} ejemplar${prices.length===1?'':'es'}</div></div><div class="metricCard"><div class="metricLabel">📊 Precio promedio</div><div class="metricValue">$ ${avg.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})} MXN</div></div>`;$('collectionGrid').innerHTML=arr.length?arr.map(renderCard).join(''):'<div class="empty">Todavía no has añadido Furbys a tu colección. 💜<br>Ve a <b>Catálogo</b> para empezar.</div>';$('collectionCount').textContent=arr.length}
