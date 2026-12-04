@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
+<title id="title">Bienvenida a Furbypedia</title><desc id="desc">Un Furby morado con casco de carreras sobre un fondo morado lleno de estrellas.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#38146f"/><stop offset=".55" stop-color="#7135b8"/><stop offset="1" stop-color="#b46be0"/></linearGradient>
+ <linearGradient id="fur" x2="0.8" y2="1"><stop stop-color="#f8d8ff"/><stop offset=".5" stop-color="#bb7be9"/><stop offset="1" stop-color="#7540b7"/></linearGradient>
+ <linearGradient id="helmet" x2="0" y2="1"><stop stop-color="#ffe58b"/><stop offset="1" stop-color="#ff9e4f"/></linearGradient>
+ <linearGradient id="button" x2="0" y2="1"><stop stop-color="#fff4d7"/><stop offset="1" stop-color="#ffc6df"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="15"/></filter>
+</defs>
+<rect width="1400" height="900" rx="42" fill="url(#bg)"/>
+<g fill="#fff4a8" opacity=".95"><path d="M110 145l13 34 34 13-34 13-13 34-13-34-34-13 34-13z"/><path d="M1260 160l10 26 26 10-26 10-10 26-10-26-26-10 26-10z"/><path d="M190 600l9 23 23 9-23 9-9 23-9-23-23-9 23-9z"/><path d="M1190 600l9 23 23 9-23 9-9 23-9-23-23-9 23-9z"/></g>
+<g fill="#f6c5ff" opacity=".9"><circle cx="280" cy="230" r="5"/><circle cx="1100" cy="290" r="6"/><circle cx="220" cy="450" r="4"/><circle cx="1180" cy="440" r="4"/><circle cx="1000" cy="740" r="5"/><circle cx="370" cy="730" r="5"/></g>
+<rect x="90" y="75" width="1220" height="750" rx="38" fill="#27104f" opacity=".35" filter="url(#shadow)"/>
+<rect x="75" y="55" width="1250" height="790" rx="38" fill="#fff" opacity=".12" stroke="#f6d8ff" stroke-width="5"/>
+<rect x="75" y="55" width="1250" height="84" rx="38" fill="#f1c8ff" opacity=".96"/>
+<path d="M75 100h1250v39H75z" fill="#f1c8ff"/>
+<circle cx="1250" cy="97" r="18" fill="#9a55d0"/><circle cx="1195" cy="97" r="18" fill="#9a55d0"/><path d="M1243 90l14 14m0-14l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<text x="125" y="112" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#54238a">FURBYPEDIA ✦</text>
+<text x="700" y="245" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="800" fill="#fff4d7" stroke="#55228e" stroke-width="2">¡BIENVENID@ A</text>
+<text x="700" y="325" text-anchor="middle" font-family="Arial,sans-serif" font-size="88" font-weight="900" fill="#f5c7ff" stroke="#51218c" stroke-width="5" paint-order="stroke">FURBYPEDIA!</text>
+<text x="700" y="380" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" fill="#fff">Tu colección. Tu enciclopedia. Tu mundo Furby.</text>
+<!-- Furby body -->
+<ellipse cx="700" cy="685" rx="250" ry="48" fill="#1c0c38" opacity=".35" filter="url(#shadow)"/>
+<path d="M480 700Q450 540 505 445Q550 350 700 350Q850 350 895 445Q950 540 920 700Q900 790 700 790Q500 790 480 700Z" fill="url(#fur)" stroke="#f4d9ff" stroke-width="12"/>
+<path d="M520 470Q430 385 440 300Q525 310 585 420Z" fill="#bb7be9" stroke="#f5d7ff" stroke-width="12"/>
+<path d="M880 470Q970 385 960 300Q875 310 815 420Z" fill="#bb7be9" stroke="#f5d7ff" stroke-width="12"/>
+<path d="M475 325Q455 275 470 245Q530 255 560 360Z" fill="#ffb6d9"/><path d="M925 325Q945 275 930 245Q870 255 840 360Z" fill="#ffb6d9"/>
+<!-- racing helmet -->
+<path d="M490 470Q485 315 700 285Q915 315 910 470L875 500H525Z" fill="url(#helmet)" stroke="#fff0bb" stroke-width="12"/>
+<path d="M510 430Q700 360 890 430L870 485Q700 440 530 485Z" fill="#6531a3" stroke="#fff" stroke-width="9"/>
+<path d="M580 330Q700 270 820 330" fill="none" stroke="#fff4d7" stroke-width="13" stroke-linecap="round"/>
+<text x="700" y="405" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="900" fill="#fff">RACING ★</text>
+<!-- eyes -->
+<ellipse cx="625" cy="555" rx="76" ry="92" fill="#fff" stroke="#6130a0" stroke-width="9"/><ellipse cx="775" cy="555" rx="76" ry="92" fill="#fff" stroke="#6130a0" stroke-width="9"/>
+<ellipse cx="635" cy="568" rx="48" ry="61" fill="#8d58df"/><ellipse cx="765" cy="568" rx="48" ry="61" fill="#8d58df"/>
+<circle cx="650" cy="542" r="19" fill="#fff"/><circle cx="780" cy="542" r="19" fill="#fff"/>
+<path d="M655 655Q700 685 745 655Q735 730 700 730Q665 730 655 655Z" fill="#ffbd43" stroke="#a85b32" stroke-width="8"/>
+<path d="M675 690Q700 710 725 690" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<!-- racing checkers -->
+<g transform="translate(950 575) rotate(12)"><rect width="90" height="90" rx="8" fill="#fff"/><path d="M0 0h30v30H0zm60 0h30v30H60zM30 30h30v30H30zM0 60h30v30H0zm60 0h30v30H60z" fill="#4b2385"/></g>
+<g transform="translate(340 575) rotate(-12)"><rect width="90" height="90" rx="8" fill="#fff"/><path d="M0 0h30v30H0zm60 0h30v30H60zM30 30h30v30H30zM0 60h30v30H0zm60 0h30v30H60z" fill="#4b2385"/></g>
+<rect x="390" y="748" width="620" height="70" rx="35" fill="url(#button)" stroke="#fff" stroke-width="7"/>
+<text x="700" y="794" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#55228e">COMENZAR MI COLECCIÓN →</text>
+</svg>
